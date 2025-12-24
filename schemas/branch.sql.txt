@@ -1,0 +1,8 @@
+USE bank_management_system;
+
+CREATE TABLE branch (
+    branch_id INT AUTO_INCREMENT PRIMARY KEY,
+    branch_name VARCHAR(100) NOT NULL,
+    city VARCHAR(50) NOT NULL,
+    ifsc_code VARCHAR(15) NOT NULL UNIQUE
+) ENGINE=InnoDB;

@@ -1,0 +1,51 @@
+USE bank_management_system;
+
+DELIMITER $$
+
+CREATE PROCEDURE withdraw_money(
+    IN p_account_id INT,
+    IN p_amount DECIMAL(12,2)
+)
+BEGIN
+    DECLARE current_balance DECIMAL(12,2);
+
+    -- Get current balance
+    SELECT balance
+    INTO current_balance
+    FROM account
+    WHERE account_id = p_account_id
+      AND status = 'ACTIVE';
+
+    -- Check sufficient balance
+    IF current_balance >= p_amount THEN
+
+        START TRANSACTION;
+
+        -- Deduct balance
+        UPDATE account
+        SET balance = balance - p_amount
+        WHERE account_id = p_account_id;
+
+        
+        INSERT INTO transaction (
+            account_id,
+            transaction_type,
+            amount
+        )
+        VALUES (
+            p_account_id,
+            'WITHDRAW',
+            p_amount
+        );
+
+        COMMIT;
+
+    ELSE
+      
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Insufficient balance';
+    END IF;
+
+END$$
+
+DELIMITER ;

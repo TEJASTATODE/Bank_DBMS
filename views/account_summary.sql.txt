@@ -1,0 +1,14 @@
+USE bank_management_system;
+
+CREATE OR REPLACE VIEW customer_account_summary AS
+SELECT
+    c.customer_id,
+    c.full_name,
+    a.account_id,
+    a.account_type,
+    a.balance,
+    a.status,
+    a.created_at
+FROM customer c
+JOIN account a
+ON c.customer_id = a.customer_id;

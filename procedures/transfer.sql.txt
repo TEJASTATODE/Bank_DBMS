@@ -1,0 +1,56 @@
+USE bank_management_system;
+
+DROP PROCEDURE IF EXISTS transfer_money;
+DELIMITER $$
+
+CREATE PROCEDURE transfer_money(
+    IN p_from_account INT,
+    IN p_to_account INT,
+    IN p_amount DECIMAL(12,2)
+)
+BEGIN
+    DECLARE from_balance DECIMAL(12,2);
+
+    SELECT balance
+    INTO from_balance
+    FROM account
+    WHERE account_id = p_from_account
+      AND status = 'ACTIVE'
+    FOR UPDATE;
+
+    IF from_balance >= p_amount THEN
+
+        START TRANSACTION;
+
+        UPDATE account
+        SET balance = balance - p_amount
+        WHERE account_id = p_from_account;
+
+        UPDATE account
+        SET balance = balance + p_amount
+        WHERE account_id = p_to_account;
+
+        INSERT INTO transaction (
+            account_id,
+            transaction_type,
+            amount,
+            related_account_id
+        )
+        VALUES (
+            p_from_account,
+            'TRANSFER',
+            p_amount,
+            p_to_account
+        );
+
+        COMMIT;
+
+    ELSE
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Insufficient balance for transfer';
+    END IF;
+
+END$$
+
+DELIMITER ;
+

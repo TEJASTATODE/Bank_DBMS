@@ -1,0 +1,11 @@
+USE bank_management_system;
+
+CREATE OR REPLACE VIEW account_statement AS
+SELECT
+    t.transaction_id,
+    t.account_id,
+    t.transaction_type,
+    t.amount,
+    t.related_account_id,
+    t.transaction_time
+FROM transaction t;
